@@ -1,323 +1,41 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mo-Games</title>
+    <style>
+        /* Add some basic styles */
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+        #devMenu { display: none; }
+        iframe { width: 100%; height: 500px; border: none; }
+    </style>
+    <script>
+        function toggleDevMenu() {
+            const devMenu = document.getElementById('devMenu');
+            devMenu.style.display = devMenu.style.display === 'none' ? 'block' : 'none';
+        }
 
-<title>Mo Games</title>
-
-<style>
-
-:root{
---bg:#f8f9fa;
---card:#ffffff;
---primary:#007bff;
-}
-
-body{
-font-family:Tahoma;
-background:var(--bg);
-margin:0;
-padding:20px;
-text-align:center;
-}
-
-.container{
-max-width:850px;
-margin:auto;
-}
-
-.game-card{
-background:var(--card);
-padding:20px;
-margin:20px 0;
-border-radius:15px;
-box-shadow:0 4px 15px rgba(0,0,0,0.1);
-border-right:6px solid var(--primary);
-text-align:right;
-}
-
-.game-title{
-text-align:center;
-}
-
-iframe{
-width:100%;
-height:500px;
-border:none;
-margin-top:10px;
-border-radius:10px;
-display:none;
-}
-
-.btn{
-padding:10px 18px;
-border:none;
-border-radius:8px;
-cursor:pointer;
-font-weight:bold;
-margin:5px;
-}
-
-.play-btn{
-background:#28a745;
-color:white;
-width:100%;
-font-size:1.1rem;
-}
-
-.like-btn{
-background:#dc3545;
-color:white;
-}
-
-.star{
-font-size:24px;
-cursor:pointer;
-color:#ccc;
-}
-
-.star.active{
-color:gold;
-}
-
-.comment-box{
-width:100%;
-padding:10px;
-margin-top:10px;
-border:1px solid #ccc;
-border-radius:8px;
-}
-
-.comments{
-background:#f1f1f1;
-padding:10px;
-margin-top:10px;
-border-radius:8px;
-max-height:100px;
-overflow-y:auto;
-font-size:14px;
-}
-
-.dev-menu{
-display:none;
-background:#333;
-color:white;
-padding:20px;
-margin-top:30px;
-border-radius:12px;
-}
-
-</style>
+        function addGame() {
+            const urlInput = document.getElementById('urlInput');
+            const gameContainer = document.getElementById('gameContainer');
+            if (urlInput.value) {
+                const iframe = document.createElement('iframe');
+                iframe.src = urlInput.value;
+                gameContainer.appendChild(iframe);
+                urlInput.value = '';
+            }
+        }
+    </script>
 </head>
-
 <body>
-
-<div class="container">
-
-<h1 style="font-size:40px">Mo Games</h1>
-
-<p>
-عدد الزوار الآن :
-<span id="visitors" style="color:red;font-weight:bold;font-size:20px">15,200</span>
-</p>
-
-<div id="games"></div>
-
-<button class="btn" style="background:#333;color:white" onclick="openDev()">
-⚙ خيارات المطور
-</button>
-
-<div class="dev-menu" id="dev">
-
-<h3>لوحة المطور</h3>
-
-<button class="btn" style="background:#28a745;color:white" onclick="addGame()">
-➕ إضافة لعبة جديدة
-</button>
-
-<button class="btn" style="background:#dc3545;color:white" onclick="removeGame()">
-🗑 حذف آخر لعبة
-</button>
-
-</div>
-
-</div>
-
-<script>
-
-let games = JSON.parse(localStorage.getItem("mo_games")) || [
-
-{
-name:"Catch The Num",
-url:"https://modetest225-dev.github.io/Catch-The-Num/index.html",
-likes:120,
-rating:0,
-comments:[]
-},
-
-{
-name:"Catch The Number P2",
-url:"https://modetest225-dev.github.io/Catch-The-Number-P2-/index.html",
-likes:85,
-rating:0,
-comments:[]
-}
-
-]
-
-function render(){
-
-let container=document.getElementById("games")
-
-container.innerHTML=""
-
-games.forEach((g,i)=>{
-
-let stars=""
-
-for(let s=1;s<=5;s++){
-
-stars+=`<span class="star ${g.rating>=s?'active':''}" onclick="rate(${i},${s})">★</span>`
-
-}
-
-container.innerHTML+=`
-
-<div class="game-card">
-
-<h3 class="game-title">${g.name}</h3>
-
-<button class="btn play-btn" onclick="play(${i})">
-تشغيل اللعبة 🎮
-</button>
-
-<iframe id="frame${i}" src="${g.url}"></iframe>
-
-<div>${stars}</div>
-
-<button class="btn like-btn" onclick="like(${i})">
-❤️ إعجاب
-</button>
-
-<div>👍 عدد الإعجابات : ${g.likes}</div>
-
-<input class="comment-box"
-placeholder="اكتب تعليق واضغط Enter"
-onkeypress="comment(event,${i},this)">
-
-<div class="comments">
-
-${g.comments.map(c=>`<div>• ${c}</div>`).join("")}
-
-</div>
-
-</div>
-
-`
-
-})
-
-localStorage.setItem("mo_games",JSON.stringify(games))
-
-}
-
-function play(i){
-
-let frame=document.getElementById("frame"+i)
-
-frame.style.display=frame.style.display==="block"?"none":"block"
-
-}
-
-function like(i){
-
-games[i].likes++
-
-render()
-
-}
-
-function rate(i,v){
-
-games[i].rating=v
-
-render()
-
-}
-
-function comment(e,i,input){
-
-if(e.key==="Enter" && input.value!=""){
-
-games[i].comments.push(input.value)
-
-input.value=""
-
-render()
-
-}
-
-}
-
-function openDev(){
-
-if(prompt("كلمة السر")=="eqrg0991"){
-
-document.getElementById("dev").style.display="block"
-
-}
-
-}
-
-function addGame(){
-
-let name=prompt("اسم اللعبة")
-
-let url=prompt("رابط اللعبة")
-
-if(name && url){
-
-games.push({
-name:name,
-url:url,
-likes:0,
-rating:0,
-comments:[]
-})
-
-render()
-
-}
-
-}
-
-function removeGame(){
-
-games.pop()
-
-render()
-
-}
-
-setInterval(()=>{
-
-let v=document.getElementById("visitors")
-
-let num=parseInt(v.innerText.replace(",",""))
-
-num+=Math.floor(Math.random()*400)-200
-
-if(num<1000)num=1000
-
-v.innerText=num.toLocaleString()
-
-},2000)
-
-render()
-
-</script>
-
+    <h1>Welcome to Mo-Games</h1>
+    <button onclick="toggleDevMenu()">Toggle Dev Menu</button>
+    <div id="devMenu">
+        <h2>Add a Game</h2>
+        <input type="text" id="urlInput" placeholder="Enter game or video URL" />
+        <button onclick="addGame()">Add Game</button>
+    </div>
+    <div id="gameContainer"></div>
 </body>
-  </html>
+</html>
